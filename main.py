@@ -24,6 +24,8 @@ def read_png_size(path):
         header = f.read(33)
     if len(header) < 33 or header[:8] != PNG_SIGNATURE:
         raise ValueError("not a PNG file: %s" % path)
+    if struct.unpack(">I", header[8:12])[0] != 13:
+        raise ValueError("PNG IHDR chunk has wrong length: %s" % path)
     if header[12:16] != b"IHDR":
         raise ValueError("PNG missing IHDR chunk: %s" % path)
     width, height = struct.unpack(">II", header[16:24])
